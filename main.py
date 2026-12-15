@@ -1,51 +1,45 @@
-"""The Product Photo Prompt Formula — make.fun entry.
+"""Sage-mug studio recipe: a reusable product-photo prompt in two lines."""
 
-Writes the formula entry to /output/entry.txt when /output exists,
-otherwise to ./entry.txt, with no trailing newline.
-"""
+from pathlib import Path
 
-import os
-
-SENTENCE = (
-    "FORMULA: Studio photo of [product] on [surface], [background colour] "
-    "seamless backdrop, shot at [angle] with [lens], [lighting: softbox "
-    "direction + fill], [shadow/reflection], [style/mood], ultra-sharp "
-    "label, true colours, no hands, no text. EXAMPLE: Studio photo of a "
-    "matte-black travel mug on wet slate, warm-grey seamless backdrop, "
-    "three-quarter hero angle with 85mm lens, large softbox camera-left "
-    "plus white fill card right, soft contact shadow, premium minimal "
-    "mood, ultra-sharp logo, true colours, no hands, no text."
+SAGE_MUG_FORMULA_LINES = (
+    "FORMULA: [product], [material/color], centered on [seamless background], "
+    "[surface], lit by [key light] + [fill], shot at [angle] with [lens], "
+    "[aperture], [white balance], [style], soft shadow, true color, "
+    "no props/hands/text, square crop, ultra-detailed.",
+    "EXAMPLE: matte sage ceramic mug, centered on warm ivory seamless backdrop, "
+    "pale oak surface, large softbox camera-left + white bounce fill, "
+    "45° three-quarter view, 85mm lens, f/8, 5500K, calm Scandinavian "
+    "e-commerce style, soft shadow, true color, no props, hands or text, "
+    "square crop, ultra-detailed.",
 )
+STUDIO_WORD_CEILING = 119
 
 
-def validate(sentence):
-    if not sentence:
-        raise ValueError("entry must not be empty")
-    if "\n" in sentence or "\r" in sentence or "\t" in sentence:
-        raise ValueError("entry must be a single line without tabs")
-    for char in sentence:
-        code = ord(char)
-        if code < 32 or code == 127:
-            raise ValueError("entry must not contain control characters")
-    if len(sentence.split()) >= 120:
-        raise ValueError("entry must be under 120 words")
-    if not sentence.startswith("FORMULA:"):
-        raise ValueError('entry must start with "FORMULA:"')
-    if "EXAMPLE:" not in sentence:
-        raise ValueError('entry must contain "EXAMPLE:"')
-    return sentence
+def joined_studio_text() -> str:
+    return "\n".join(SAGE_MUG_FORMULA_LINES)
 
 
-def main():
-    entry = validate(SENTENCE)
-    if os.path.isdir("/output"):
-        output_path = "/output/entry.txt"
+def validate_studio_recipe(text: str) -> None:
+    if len(text.split()) > STUDIO_WORD_CEILING:
+        raise ValueError("studio recipe exceeds its word ceiling")
+    if "FORMULA:" not in text or "EXAMPLE:" not in text:
+        raise ValueError("studio recipe lost a required label")
+    if "soft shadow, true color" not in text or "square crop" not in text:
+        raise ValueError("studio recipe lost a finishing instruction")
+    if "\t" in text or any(ord(ch) < 32 and ch != "\n" for ch in text):
+        raise ValueError("studio recipe contains a tab or control character")
+
+
+def emit_studio_recipe() -> None:
+    text = joined_studio_text()
+    validate_studio_recipe(text)
+    output_dir = Path("/output")
+    if output_dir.is_dir():
+        (output_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
     else:
-        output_path = "./entry.txt"
-    with open(output_path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(entry)
-    print(entry)
+        print(text)
 
 
 if __name__ == "__main__":
-    main()
+    emit_studio_recipe()
